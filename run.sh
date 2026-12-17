@@ -5,7 +5,11 @@ set -e
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 cd "$DIR"
 
-PYTHON="/home/hemanth/jupyterenv/bin/python"
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON="python3"
+else
+    PYTHON="python"
+fi
 
 echo "=================================================================="
 echo "🧠 NeuroLab AI: Neural Network & Activation Functions Playground"

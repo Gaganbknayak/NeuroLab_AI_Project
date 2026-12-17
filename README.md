@@ -1,8 +1,18 @@
-# 🧠 NeuroLab AI — Neural Network Fundamentals & Activation Playground
+# NeuroLab AI
 
-A hands-on, interactive educational project demonstrating **Artificial Neurons**, **Network Layers**, **Weights & Biases**, the **Forward Pass**, and the **4 Essential Activation Functions** (Sigmoid, Tanh, ReLU, and Softmax).
+An interactive neural-network learning playground built with FastAPI, NumPy, scikit-learn, and Matplotlib.
 
----
+![Neuron Dashboard](docs/images/neuron-dashboard.png)
+
+NeuroLab demonstrates artificial neurons, network forward propagation, activation functions, softmax probability distributions, and non-linear classification in a browser-based interface.
+
+## Why this project
+
+- Provides visible, step-by-step calculations instead of hiding neural-network behavior inside a black box.
+- Uses a pure NumPy implementation for neuron and network forward-pass demonstrations.
+- Uses scikit-learn for configurable MLP training experiments.
+- Includes a FastAPI REST API and an interactive JavaScript/SVG dashboard.
+- Runs entirely as a local educational application.
 
 ## 🌟 Features
 
@@ -32,43 +42,77 @@ A hands-on, interactive educational project demonstrating **Artificial Neurons**
 
 ---
 
-## 🚀 Quick Start
+## Screenshots
 
-### 1. Run Live Web Dashboard
-```bash
-cd /home/hemanth/Machine_learning_B02/NeuroLab_AI_Project
-./run.sh
+| Softmax Studio | Non-Linear Playground |
+|---|---|
+| ![Softmax Studio](docs/images/softmax-studio.png) | ![Non-Linear Playground](docs/images/non-linear-playground.png) |
+
+## Quick Start
+
+### Windows
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
 ```
-Open your browser at: **`http://localhost:8060`**
 
-### 2. Run Terminal CLI Demo
+### Linux or macOS
+
 ```bash
-/home/hemanth/jupyterenv/bin/python demo_cli.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-### 3. Use as a Python Library
+Open **http://127.0.0.1:8060**.
+
+### Terminal demo
+
+```bash
+python demo_cli.py
+```
+
+### Library example
+
 ```python
-import sys
-sys.path.append('/home/hemanth/Machine_learning_B02/NeuroLab_AI_Project')
-
 from neurolab import Neuron, NeuralNetwork, softmax
 
-# Create a single neuron
-neuron = Neuron(weights=[4.5, -2.5, 3.5], bias=-2.0, activation='sigmoid')
-prob = neuron.forward([1.0, 1.0, 1.0])
-print("Activated Output:", prob)
+neuron = Neuron(
+    weights=[4.5, -2.5, 3.5],
+    bias=-2.0,
+    activation="sigmoid",
+)
 
-# Inspect step-by-step math
+probability = neuron.forward([1.0, 1.0, 1.0])
+print(probability)
 print(neuron.explain())
 
-# Convert logits to probabilities
-scores = [3.2, 1.5, 0.1]
-print("Softmax Probabilities:", softmax(scores, temperature=1.0))
+network = NeuralNetwork(
+    layer_sizes=[3, 4, 1],
+    activations=["relu", "sigmoid"],
+)
+print(network.trace_forward([1.5, 0.8, -0.5]))
+
+print(softmax([3.2, 1.5, 0.1], temperature=1.0))
 ```
 
----
+## REST API
 
-## 📁 Project Structure
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/` | Interactive dashboard |
+| `POST` | `/api/neuron/simulate` | Calculate neuron inputs, weighted sum, activation, and gradient |
+| `POST` | `/api/network/forward` | Trace a NumPy network forward pass |
+| `POST` | `/api/softmax/compute` | Convert logits to temperature-scaled probabilities |
+| `POST` | `/api/playground/train` | Train an MLP and return a decision-boundary image |
+
+Interactive API documentation is available at **http://127.0.0.1:8060/docs**.
+
+## Project structure
 
 ```
 NeuroLab_AI_Project/
@@ -85,8 +129,24 @@ NeuroLab_AI_Project/
 ├── app.py                    # FastAPI server & REST API
 ├── demo_cli.py               # Terminal interactive demo
 ├── run.sh                    # 1-command startup script
+├── requirements.txt          # Python dependencies
+├── docs/images/              # Dashboard screenshots
 └── README.md                 # Complete documentation
 ```
+
+## Architecture
+
+```text
+Browser UI
+  -> HTML/Jinja2 template
+  -> JavaScript fetch calls
+  -> FastAPI endpoints
+  -> Neurolab NumPy classes
+  -> NumPy / scikit-learn / Matplotlib
+  -> JSON or Base64 image response
+```
+
+The custom NumPy network supports forward propagation and detailed diagnostics. It does not include backpropagation or gradient-descent training. The playground tab uses scikit-learn's `MLPClassifier` for that training demonstration.
 
 ---
 

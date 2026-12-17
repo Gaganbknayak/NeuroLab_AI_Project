@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 NeuroLab AI - Neural Network & Activation Playground</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-group">
+                <span class="logo-icon">🧠</span>
+                <div>
+                    <h1 class="logo-title">NeuroLab AI</h1>
+                    <p class="logo-subtitle">Interactive Neural Network Fundamentals & Activation Functions Playground</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-pulse">● Live Engine Ready</span>
+                <span class="badge">Pure NumPy & Scikit-Learn</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="tab-neuron">⚡ Single Neuron</button>
+        <button class="tab-btn" data-tab="tab-forward">🌐 Forward Pass</button>
+        <button class="tab-btn" data-tab="tab-softmax">📊 Softmax Studio</button>
+        <button class="tab-btn" data-tab="tab-playground">🧪 Non-Linear Lab</button>
+        <button class="tab-btn" data-tab="tab-glossary">📖 Cheat Sheet</button>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-container">
+        <!-- ============================================================ -->
+        <!-- TAB 1: SINGLE NEURON SIMULATOR                               -->
+        <!-- ============================================================ -->
+        <section id="tab-neuron" class="tab-panel active">
+            <div class="panel-header">
+                <h2>⚡ The Artificial Neuron Simulator</h2>
+                <p>Adjust the inputs, weights (importance knobs), and bias (threshold) to see how linear combination and activation functions combine to produce a decision.</p>
+            </div>
+
+            <div class="grid-2col">
+                <!-- Controls Column -->
+                <div class="card control-card">
+                    <h3>⚙️ Neuron Parameters</h3>
+                    
+                    <div class="control-section">
+                        <label class="section-label">1. Activation Function ($f$)</label>
+                        <select id="neuron-activation" class="select-input">
+                            <option value="sigmoid" selected>Sigmoid · σ(z) = 1 / (1 + e^-z) [Range (0, 1)]</option>
+                            <option value="tanh">Tanh · (e^z - e^-z)/(e^z + e^-z) [Range (-1, 1)]</option>
+                            <option value="relu">ReLU · max(0, z) [Range [0, ∞)]</option>
+                            <option value="leaky_relu">Leaky ReLU · max(0.01z, z)</option>
+                            <option value="linear">Linear / Identity · f(z) = z</option>
+                        </select>
+                    </div>
+
+                    <div class="control-section">
+                        <label class="section-label">2. Inputs ($x$) & Synaptic Weights ($w$)</label>
+                        
+                        <!-- Feature 1 -->
+                        <div class="slider-pair">
+                            <div class="slider-header">
+                                <span>$x_1$ (Weather Sunny): <b id="val-x1">1.0</b></span>
+                                <span>$w_1$ (Weight): <b id="val-w1">4.5</b></span>
+                            </div>
+                            <div class="slider-inputs">
+                                <input type="range" id="slider-x1" min="-2.0" max="2.0" step="0.1" value="1.0">
+                                <input type="range" id="slider-w1" min="-5.0" max="5.0" step="0.1" value="4.5">
+                            </div>
+                        </div>
+
+                        <!-- Feature 2 -->
+                        <div class="slider-pair">
+                            <div class="slider-header">
+                                <span>$x_2$ (High Price): <b id="val-x2">1.0</b></span>
+                                <span>$w_2$ (Weight): <b id="val-w2">-2.5</b></span>
+                            </div>
+                            <div class="slider-inputs">
+                                <input type="range" id="slider-x2" min="-2.0" max="2.0" step="0.1" value="1.0">
+                                <input type="range" id="slider-w2" min="-5.0" max="5.0" step="0.1" value="-2.5">
+                            </div>
+                        </div>
+
+                        <!-- Feature 3 -->
+                        <div class="slider-pair">
+                            <div class="slider-header">
+                                <span>$x_3$ (Friends Going): <b id="val-x3">1.0</b></span>
+                                <span>$w_3$ (Weight): <b id="val-w3">3.5</b></span>
+                            </div>
+                            <div class="slider-inputs">
+                                <input type="range" id="slider-x3" min="-2.0" max="2.0" step="0.1" value="1.0">
+                                <input type="range" id="slider-w3" min="-5.0" max="5.0" step="0.1" value="3.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bias -->
+                    <div class="control-section">
+                        <div class="slider-header">
+                            <label class="section-label" style="margin:0">3. Bias ($b$) — Baseline Offset</label>
+                            <span>Bias: <b id="val-b">-2.0</b></span>
+                        </div>
+                        <input type="range" id="slider-b" min="-5.0" max="5.0" step="0.1" value="-2.0">
+                        <small class="hint-text">Shifts activation left/right. Negative bias requires stronger inputs to fire.</small>
+                    </div>
+
+                    <div class="preset-buttons">
+                        <button class="btn btn-sm btn-outline" id="btn-preset-concert">🎸 Concert Decider</button>
+                        <button class="btn btn-sm btn-outline" id="btn-preset-and">🔲 AND Gate</button>
+                        <button class="btn btn-sm btn-outline" id="btn-preset-or">🔘 OR Gate</button>
+                        <button class="btn btn-sm btn-outline" id="btn-preset-zero">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <!-- Live Visualization Column -->
+                <div class="card visual-card">
+                    <div class="status-banner" id="neuron-status-banner">
+                        <span class="status-indicator active" id="neuron-status-dot"></span>
+                        <span id="neuron-status-text">⚡ Firing Action Potential!</span>
+                    </div>
+
+                    <!-- SVG Neuron Diagram -->
+                    <div class="svg-wrapper">
+                        <svg id="neuron-svg" viewBox="0 0 520 280" width="100%" height="280">
+                            <!-- Definitions for arrows and glows -->
+                            <defs>
+                                <linearGradient id="axon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#3182ce" />
+                                    <stop offset="100%" stop-color="#38a169" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Inputs Lines -->
+                            <line x1="60" y1="60" x2="230" y2="140" stroke="#4a5568" stroke-width="3" id="line-x1" />
+                            <line x1="60" y1="140" x2="230" y2="140" stroke="#4a5568" stroke-width="3" id="line-x2" />
+                            <line x1="60" y1="220" x2="230" y2="140" stroke="#4a5568" stroke-width="3" id="line-x3" />
+                            
+                            <!-- Bias Line -->
+                            <line x1="230" y1="30" x2="230" y2="90" stroke="#805ad5" stroke-dasharray="4" stroke-width="2.5" />
+
+                            <!-- Dendrite Input Nodes -->
+                            <g class="node-group">
+                                <circle cx="60" cy="60" r="24" fill="#2d3748" stroke="#3182ce" stroke-width="2" />
+                                <text x="60" y="55" text-anchor="middle" fill="#a0aec0" font-size="11">x₁</text>
+                                <text x="60" y="70" text-anchor="middle" fill="#fff" font-weight="bold" font-size="11" id="svg-x1">1.0</text>
+                                <text x="135" y="85" text-anchor="middle" fill="#cbd5e0" font-size="11" id="svg-w1">w₁: +4.5</text>
+                            </g>
+
+                            <g class="node-group">
+                                <circle cx="60" cy="140" r="24" fill="#2d3748" stroke="#3182ce" stroke-width="2" />
+                                <text x="60" y="135" text-anchor="middle" fill="#a0aec0" font-size="11">x₂</text>
+                                <text x="60" y="150" text-anchor="middle" fill="#fff" font-weight="bold" font-size="11" id="svg-x2">1.0</text>
+                                <text x="135" y="132" text-anchor="middle" fill="#cbd5e0" font-size="11" id="svg-w2">w₂: -2.5</text>
+                            </g>
+
+                            <g class="node-group">
+                                <circle cx="60" cy="220" r="24" fill="#2d3748" stroke="#3182ce" stroke-width="2" />
+                                <text x="60" y="215" text-anchor="middle" fill="#a0aec0" font-size="11">x₃</text>
+                                <text x="60" y="230" text-anchor="middle" fill="#fff" font-weight="bold" font-size="11" id="svg-x3">1.0</text>
+                                <text x="135" y="195" text-anchor="middle" fill="#cbd5e0" font-size="11" id="svg-w3">w₃: +3.5</text>
+                            </g>
+
+                            <!-- Bias Node -->
+                            <g class="node-group">
+                                <circle cx="230" cy="30" r="18" fill="#553c9a" stroke="#805ad5" stroke-width="2" />
+                                <text x="230" y="27" text-anchor="middle" fill="#e9d8fd" font-size="10">Bias (b)</text>
+                                <text x="230" y="40" text-anchor="middle" fill="#fff" font-weight="bold" font-size="11" id="svg-b">-2.0</text>
+                            </g>
+
+                            <!-- Soma: Summation Node -->
+                            <circle cx="230" cy="140" r="45" fill="#1a202c" stroke="#4299e1" stroke-width="3" id="svg-soma" />
+                            <text x="230" y="130" text-anchor="middle" fill="#a0aec0" font-size="11">Sum: Σ(wx)+b</text>
+                            <text x="230" y="152" text-anchor="middle" fill="#63b3ed" font-weight="bold" font-size="16" id="svg-z">z = 3.50</text>
+
+                            <!-- Connection Soma -> Activation -->
+                            <line x1="275" y1="140" x2="330" y2="140" stroke="#63b3ed" stroke-width="4" />
+
+                            <!-- Activation Function Node -->
+                            <circle cx="365" cy="140" r="35" fill="#234e52" stroke="#38b2ac" stroke-width="3" id="svg-act-circle" />
+                            <text x="365" y="132" text-anchor="middle" fill="#b2f5ea" font-size="10" id="svg-act-name">f(z)</text>
+                            <text x="365" y="150" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13" id="svg-act-short">Sigmoid</text>
+
+                            <!-- Axon Output Line -->
+                            <line x1="400" y1="140" x2="480" y2="140" stroke="url(#axon-grad)" stroke-width="5" id="line-axon" />
+                            
+                            <!-- Axon Terminal Output -->
+                            <circle cx="485" cy="140" r="25" fill="#22543d" stroke="#48bb78" stroke-width="3" id="svg-output-circle" />
+                            <text x="485" y="135" text-anchor="middle" fill="#c6f6d5" font-size="10">Output a</text>
+                            <text x="485" y="151" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13" id="svg-a">0.97</text>
+                        </svg>
+                    </div>
+
+                    <!-- Step-by-Step Math Output -->
+                    <div class="math-breakdown">
+                        <h4>🧮 Step-by-Step Mathematical Computation:</h4>
+                        <div class="formula-box" id="math-sum-line">z = (4.50*1.00) + (-2.50*1.00) + (3.50*1.00) + (-2.00) = 3.5000</div>
+                        <div class="formula-box highlight" id="math-act-line">a = sigmoid(3.5000) = 0.9707</div>
+                        <div class="formula-box subtle" id="math-slope-line">Local Slope f'(z) = 0.0285</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: MULTI-LAYER FORWARD PASS VISUALIZER                   -->
+        <!-- ============================================================ -->
+        <section id="tab-forward" class="tab-panel">
+            <div class="panel-header">
+                <h2>🌐 Multi-Layer Forward Pass Architecture</h2>
+                <p>Observe how raw data moves forward through input, hidden, and output layers with matrix multiplications and non-linear activations.</p>
+            </div>
+
+            <div class="grid-card-full">
+                <div class="card">
+                    <div class="forward-controls-bar">
+                        <div class="form-group">
+                            <label>Network Architecture</label>
+                            <select id="forward-arch" class="select-input">
+                                <option value="3,4,1">3 Inputs → 4 Hidden → 1 Output (Binary)</option>
+                                <option value="2,4,2">2 Inputs → 4 Hidden → 2 Outputs (Multi-Class)</option>
+                                <option value="4,6,3">4 Inputs → 6 Hidden → 3 Outputs (Multi-Class)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Hidden Activation</label>
+                            <select id="forward-hidden-act" class="select-input">
+                                <option value="relu" selected>ReLU (Default for Hidden)</option>
+                                <option value="tanh">Tanh (Zero-Centered)</option>
+                                <option value="sigmoid">Sigmoid</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Output Activation</label>
+                            <select id="forward-output-act" class="select-input">
+                                <option value="sigmoid" selected>Sigmoid (Probability)</option>
+                                <option value="softmax">Softmax (Distribution)</option>
+                                <option value="linear">Linear (Regression)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="flex:2">
+                            <label>Input Feature Vector (comma separated)</label>
+                            <input type="text" id="forward-input-vec" class="text-input" value="1.5, 0.8, -0.5">
+                        </div>
+
+                        <div class="form-group" style="align-self: flex-end;">
+                            <button class="btn btn-primary" id="btn-run-forward">🚀 Propagate Forward</button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Layer Diagram SVG -->
+                    <div class="network-canvas-container">
+                        <svg id="network-svg" viewBox="0 0 850 360" width="100%" height="360"></svg>
+                    </div>
+
+                    <!-- Layer Breakdown Table -->
+                    <div class="trace-table-container">
+                        <h4 style="margin-bottom:12px">📋 Layer Trace & Neurons Table:</h4>
+                        <div id="forward-trace-output"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 3: SOFTMAX STUDIO                                        -->
+        <!-- ============================================================ -->
+        <section id="tab-softmax" class="tab-panel">
+            <div class="panel-header">
+                <h2>📊 Softmax & Logits Studio</h2>
+                <p>Understand how raw unbounded scores (logits) from the final layer are exponentiated and normalized into a true probability distribution summing to 100%.</p>
+            </div>
+
+            <div class="grid-2col">
+                <div class="card">
+                    <h3>🎯 Raw Model Logits ($z$)</h3>
+                    <p class="card-desc">Enter the raw classification scores produced by the final linear layer for 4 classes:</p>
+                    
+                    <div class="logit-inputs">
+                        <div class="logit-row">
+                            <span class="logit-label">Cat 🐱:</span>
+                            <input type="number" id="logit-0" class="number-input" value="3.2" step="0.1">
+                        </div>
+                        <div class="logit-row">
+                            <span class="logit-label">Dog 🐶:</span>
+                            <input type="number" id="logit-1" class="number-input" value="1.8" step="0.1">
+                        </div>
+                        <div class="logit-row">
+                            <span class="logit-label">Bird 🐦:</span>
+                            <input type="number" id="logit-2" class="number-input" value="0.2" step="0.1">
+                        </div>
+                        <div class="logit-row">
+                            <span class="logit-label">Fox 🦊:</span>
+                            <input type="number" id="logit-3" class="number-input" value="-1.5" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="temperature-box">
+                        <div class="slider-header">
+                            <label class="section-label">Temperature Parameter (T): <b id="val-temp">1.0</b></label>
+                        </div>
+                        <input type="range" id="slider-temp" min="0.1" max="3.0" step="0.1" value="1.0">
+                        <div class="temp-labels">
+                            <span>0.1 (Sharp / Confident)</span>
+                            <span>1.0 (Standard)</span>
+                            <span>3.0 (Soft / Uniform)</span>
+                        </div>
+                    </div>
+
+                    <div class="formula-card">
+                        <b>Mathematical Formula:</b>
+                        <code>P(y = i) = exp(z_i / T) / ∑ exp(z_j / T)</code>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🏆 Softmax Probability Distribution</h3>
+                    <div id="softmax-bars-container" class="softmax-bars"></div>
+                    <div class="softmax-total-badge" id="softmax-total">Total Sum: 100.0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 4: NON-LINEAR PLAYGROUND                                 -->
+        <!-- ============================================================ -->
+        <section id="tab-playground" class="tab-panel">
+            <div class="panel-header">
+                <h2>🧪 Non-Linear Playground: Why Activations Matter</h2>
+                <p>Compare decision boundaries on non-linear datasets. Notice how Linear completely fails while ReLU and Tanh carve complex curves!</p>
+            </div>
+
+            <div class="grid-2col">
+                <div class="card">
+                    <h3>⚙️ Training Setup</h3>
+                    
+                    <div class="form-group">
+                        <label>Dataset Geometry</label>
+                        <select id="play-dataset" class="select-input">
+                            <option value="moons" selected>Crescent Moons (Non-Linear)</option>
+                            <option value="circles">Concentric Circles (Radially Non-Linear)</option>
+                            <option value="xor">XOR Problem (Diagonal Non-Linear)</option>
+                            <option value="linear">Linearly Separable</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Activation Function</label>
+                        <select id="play-activation" class="select-input">
+                            <option value="relu" selected>ReLU (Rectified Linear)</option>
+                            <option value="tanh">Tanh (Hyperbolic Tangent)</option>
+                            <option value="logistic">Sigmoid (Logistic)</option>
+                            <option value="identity">Linear (Identity - No Activation)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hidden Neurons per Layer: <b id="val-play-neurons">32</b></label>
+                        <input type="range" id="slider-play-neurons" min="4" max="64" step="4" value="32">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Hidden Layers: <b id="val-play-layers">2</b></label>
+                        <input type="range" id="slider-play-layers" min="1" max="4" step="1" value="2">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Data Noise: <b id="val-play-noise">0.25</b></label>
+                        <input type="range" id="slider-play-noise" min="0.05" max="0.5" step="0.05" value="0.25">
+                    </div>
+
+                    <button class="btn btn-primary btn-block" id="btn-train-play">🚀 Train & Plot Decision Boundary</button>
+                </div>
+
+                <div class="card">
+                    <h3>🗺️ Learned Decision Boundary</h3>
+                    <div id="boundary-img-wrapper" class="boundary-wrapper">
+                        <div class="spinner-container" id="play-spinner" style="display:none">
+                            <div class="spinner"></div>
+                            <p>Training neural network & carving decision space...</p>
+                        </div>
+                        <img id="boundary-img" alt="Decision Boundary" style="width:100%; border-radius:8px; display:none;">
+                    </div>
+                    
+                    <div class="metrics-grid" id="play-metrics" style="display:none;">
+                        <div class="metric-card">
+                            <span class="metric-label">Test Accuracy</span>
+                            <span class="metric-val" id="metric-test-acc">94.5%</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Train Accuracy</span>
+                            <span class="metric-val" id="metric-train-acc">96.0%</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Epochs</span>
+                            <span class="metric-val" id="metric-epochs">142</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Final Loss</span>
+                            <span class="metric-val" id="metric-loss">0.084</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 5: CHEAT SHEET & GLOSSARY                                -->
+        <!-- ============================================================ -->
+        <section id="tab-glossary" class="tab-panel">
+            <div class="panel-header">
+                <h2>📖 Quick Reference Cheat Sheet & Golden Rules</h2>
+                <p>Everything you need to remember about neurons, layers, and activations at a glance.</p>
+            </div>
+
+            <div class="card">
+                <table class="cheat-table">
+                    <thead>
+                        <tr>
+                            <th>Activation</th>
+                            <th>Formula</th>
+                            <th>Range</th>
+                            <th>Zero Centered?</th>
+                            <th>Vanishing Gradient?</th>
+                            <th>Best Used For</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Sigmoid</b></td>
+                            <td><code>σ(z) = 1 / (1 + e^-z)</code></td>
+                            <td><code>(0, 1)</code></td>
+                            <td>❌ No</td>
+                            <td>⚠️ High (tails)</td>
+                            <td><b>Output Layer</b> for Binary Classification</td>
+                        </tr>
+                        <tr>
+                            <td><b>Tanh</b></td>
+                            <td><code>(e^z - e^-z) / (e^z + e^-z)</code></td>
+                            <td><code>(-1, 1)</code></td>
+                            <td>✅ Yes</td>
+                            <td>⚠️ High (tails)</td>
+                            <td><b>Hidden Layers</b> in shallow networks / RNNs</td>
+                        </tr>
+                        <tr>
+                            <td><b>ReLU</b></td>
+                            <td><code>max(0, z)</code></td>
+                            <td><code>[0, ∞)</code></td>
+                            <td>❌ No</td>
+                            <td>❌ No (for z > 0)</td>
+                            <td><b>Default for Hidden Layers</b> in Deep Learning</td>
+                        </tr>
+                        <tr>
+                            <td><b>Leaky ReLU</b></td>
+                            <td><code>max(0.01z, z)</code></td>
+                            <td><code>(-∞, ∞)</code></td>
+                            <td>❌ No</td>
+                            <td>❌ No</td>
+                            <td>Fixes the "Dying ReLU" issue</td>
+                        </tr>
+                        <tr>
+                            <td><b>Softmax</b></td>
+                            <td><code>exp(z_i) / ∑ exp(z_j)</code></td>
+                            <td><code>(0, 1), ∑=1</code></td>
+                            <td>❌ No</td>
+                            <td>⚠️ Extreme values</td>
+                            <td><b>Output Layer</b> for Multi-Class Classification</td>
+                        </tr>
+                        <tr>
+                            <td><b>Linear</b></td>
+                            <td><code>f(z) = z</code></td>
+                            <td><code>(-∞, ∞)</code></td>
+                            <td>N/A</td>
+                            <td>❌ No</td>
+                            <td><b>Output Layer</b> for Continuous Regression</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="golden-rules">
+                    <h3>💡 3 Golden Rules of Deep Learning:</h3>
+                    <ol>
+                        <li><b>Hidden Layers</b>: Start with <b>ReLU</b>. If neurons get stuck at zero, switch to <b>Leaky ReLU</b>.</li>
+                        <li><b>Output Layer</b>: Use <b>Sigmoid</b> for 2 classes (Yes/No), <b>Softmax</b> for $K > 2$ classes, and <b>Linear</b> for price/value regression.</li>
+                        <li><b>Why Non-Linearity Matters</b>: Without non-linear activations, stacking 100 layers is mathematically identical to a single linear equation ($y = Wx + b$).</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>NeuroLab AI · Built for Pair-Programming & Deep Learning Education · Runs on FastAPI & NumPy</p>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
